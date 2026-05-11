@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Panel – XAI Sales Predictor</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Sora:wght@300;400;600;700&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #0a0c10; --surface: #111318; --surface2: #181c24;
+        --border: #1e2530; --accent: #00e5a0; --accent2: #3b82f6;
+        --warn: #ef4444; --text: #e8eaf0; --muted: #6b7280;
+      }
+      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+      body { font-family: 'Sora', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+      body::before {
+        content: ''; position: fixed; inset: 0;
+        background-image: linear-gradient(rgba(0,229,160,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(0,229,160,0.03) 1px, transparent 1px);
+        background-size: 40px 40px; pointer-events: none; z-index: 0;
+      }
+      .wrap { position: relative; z-index: 1; max-width: 1100px; margin: 0 auto; padding: 0 24px 80px; }
+      header {
+        padding: 28px 0 20px; border-bottom: 1px solid var(--border);
+        margin-bottom: 40px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+      }
+      .logo-tag { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--accent); letter-spacing: 3px; text-transform: uppercase; margin-bottom: 4px; }
+      .header-title { font-size: 20px; font-weight: 700; }
+      .header-title span { color: var(--warn); }
+      .btn { font-family: 'Sora', sans-serif; font-size: 13px; font-weight: 600; padding: 9px 18px; border-radius: 8px; cursor: pointer; border: none; transition: all 0.2s; text-decoration: none; display: inline-block; }
+      .btn-primary { background: var(--accent); color: #000; }
+      .btn-primary:hover { background: #00ffa8; }
+      .btn-secondary { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+      .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+
+      .admin-badge {
+        font-family: 'DM Mono', monospace; font-size: 10px; padding: 4px 12px;
+        border-radius: 20px; background: rgba(239,68,68,0.1); color: #fca5a5;
+        border: 1px solid rgba(239,68,68,0.25); letter-spacing: 1px;
+      }
+
+      /* STAT CARDS */
+      .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 32px; }
+      .stat-card {
+        background: var(--surface); border: 1px solid var(--border);
+        border-radius: 12px; padding: 22px 20px;
+      }
+      .stat-label { font-size: 10px; font-family: 'DM Mono', monospace; color: var(--muted); letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 10px; }
+      .stat-val { font-size: 32px; font-weight: 700; font-family: 'DM Mono', monospace; color: var(--accent); }
+      .stat-sub { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+      /* MODEL DIST */
+      .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 24px; }
+      .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 24px; }
+      .panel-title { font-size: 13px; font-weight: 700; margin-bottom: 18px; display: flex; align-items: center; justify-content: space-between; }
+      .panel-title span { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--muted); font-weight: 400; }
+
+      .model-row { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+      .model-name { font-size: 12px; color: var(--muted); width: 160px; flex-shrink: 0; font-family: 'DM Mono', monospace; }
+      .model-bar-wrap { flex: 1; height: 6px; background: var(--surface2); border-radius: 3px; overflow: hidden; }
+      .model-bar { height: 100%; border-radius: 3px; background: var(--accent); }
+      .model-count { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--muted); width: 24px; text-align: right; }
+
+      /* TABLES */
+      .table-wrap { overflow-x: auto; }
+      table { width: 100%; border-collapse: collapse; font-size: 13px; }
+      thead th { font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); padding: 0 16px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+      tbody td { padding: 12px 16px; border-bottom: 1px solid var(--border); color: var(--text); }
+      tbody tr:last-child td { border-bottom: none; }
+      tbody tr:hover td { background: var(--surface2); }
+      .acc-pill {
+        font-family: 'DM Mono', monospace; font-size: 11px; padding: 3px 10px;
+        border-radius: 12px; display: inline-block;
+      }
+      .acc-high { background: rgba(0,229,160,0.1); color: var(--accent); border: 1px solid rgba(0,229,160,0.2); }
+      .acc-med { background: rgba(245,158,11,0.1); color: #fbbf24; border: 1px solid rgba(245,158,11,0.2); }
+      .acc-low { background: rgba(239,68,68,0.1); color: #fca5a5; border: 1px solid rgba(239,68,68,0.2); }
+      .muted-text { color: var(--muted); font-family: 'DM Mono', monospace; font-size: 11px; }
+
+      @media (max-width: 768px) {
+        .stats-grid { grid-template-columns: repeat(2, 1fr); }
+        .two-col { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <div>
+          <div class="logo-tag">XAI – SME Analytics</div>
+          <div class="header-title">Admin <span>Panel</span></div>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;">
+          <div class="admin-badge">ADMIN ACCESS</div>
+          <a href="/dashboard" class="btn btn-primary">Dashboard</a>
+          <a href="/logout" class="btn btn-secondary">Logout</a>
+        </div>
+      </header>
+
+      <!-- STATS -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Total Users</div>
+          <div class="stat-val">{{ total_users }}</div>
+          <div class="stat-sub">Registered accounts</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Total Analyses</div>
+          <div class="stat-val">{{ total_analyses }}</div>
+          <div class="stat-sub">Forecasts run</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Avg Accuracy</div>
+          <div class="stat-val">{{ avg_accuracy }}%</div>
+          <div class="stat-sub">Across all runs</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Models Used</div>
+          <div class="stat-val">{{ model_counts | length }}</div>
+          <div class="stat-sub">Distinct models</div>
+        </div>
+      </div>
+
+      <!-- MODEL DIST + RECENT USERS -->
+      <div class="two-col">
+        <div class="panel">
+          <div class="panel-title">Model Distribution <span>by usage</span></div>
+          {% if model_counts %}
+            {% set max_count = model_counts.values() | max %}
+            {% for model_name, count in model_counts.items() %}
+            <div class="model-row">
+              <div class="model-name">{{ model_name }}</div>
+              <div class="model-bar-wrap">
+                <div class="model-bar" style="width: {{ (count / max_count * 100) | round }}%"></div>
+              </div>
+              <div class="model-count">{{ count }}</div>
+            </div>
+            {% endfor %}
+          {% else %}
+            <p style="font-size:13px;color:var(--muted);">No analyses yet.</p>
+          {% endif %}
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">Recent Users <span>last 10</span></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Name</th><th>Email</th><th>Joined</th></tr></thead>
+              <tbody>
+                {% for u in recent_users %}
+                <tr>
+                  <td>{{ u.name }}</td>
+                  <td class="muted-text">{{ u.email }}</td>
+                  <td class="muted-text">{{ u.created_at.strftime('%d %b %Y') }}</td>
+                </tr>
+                {% endfor %}
+                {% if not recent_users %}
+                <tr><td colspan="3" style="color:var(--muted);text-align:center;padding:20px;">No users yet.</td></tr>
+                {% endif %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- RECENT ANALYSES -->
+      <div class="panel">
+        <div class="panel-title">Recent Analyses <span>last 10</span></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>User</th><th>Data Source</th><th>Best Model</th><th>Accuracy</th><th>Products</th><th>Date</th></tr></thead>
+            <tbody>
+              {% for a in recent_analyses %}
+              {% set acc_class = 'acc-high' if a.accuracy >= 80 else ('acc-med' if a.accuracy >= 60 else 'acc-low') %}
+              <tr>
+                <td>{{ a.user.name }}</td>
+                <td class="muted-text" style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ a.data_source }}</td>
+                <td class="muted-text">{{ a.best_model }}</td>
+                <td><span class="acc-pill {{ acc_class }}">{{ a.accuracy }}%</span></td>
+                <td class="muted-text">{{ a.num_products }}</td>
+                <td class="muted-text">{{ a.created_at.strftime('%d %b %Y %H:%M') }}</td>
+              </tr>
+              {% endfor %}
+              {% if not recent_analyses %}
+              <tr><td colspan="6" style="color:var(--muted);text-align:center;padding:20px;">No analyses yet.</td></tr>
+              {% endif %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </body>
+</html>

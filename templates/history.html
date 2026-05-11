@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Analysis History – XAI Sales Predictor</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Sora:wght@300;400;600;700&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #0a0c10; --surface: #111318; --surface2: #181c24;
+        --border: #1e2530; --accent: #00e5a0; --accent2: #3b82f6;
+        --warn: #ef4444; --text: #e8eaf0; --muted: #6b7280;
+      }
+      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+      body {
+        font-family: 'Sora', sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        min-height: 100vh;
+      }
+      body::before {
+        content: '';
+        position: fixed;
+        inset: 0;
+        background-image:
+          linear-gradient(rgba(0,229,160,0.03) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(0,229,160,0.03) 1px, transparent 1px);
+        background-size: 40px 40px;
+        pointer-events: none;
+        z-index: 0;
+      }
+      .wrap { position: relative; z-index: 1; max-width: 1100px; margin: 0 auto; padding: 0 24px 60px; }
+      header {
+        padding: 28px 0 20px;
+        border-bottom: 1px solid var(--border);
+        margin-bottom: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+      .logo-tag { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--accent); letter-spacing: 3px; text-transform: uppercase; margin-bottom: 4px; }
+      .header-title { font-size: 22px; font-weight: 700; }
+      .header-title span { color: var(--accent); }
+      .header-actions { display: flex; gap: 10px; align-items: center; }
+      .btn {
+        font-family: 'Sora', sans-serif;
+        font-size: 13px;
+        font-weight: 600;
+        padding: 9px 18px;
+        border-radius: 8px;
+        cursor: pointer;
+        border: none;
+        transition: all 0.2s;
+        text-decoration: none;
+        display: inline-block;
+      }
+      .btn-primary { background: var(--accent); color: #000; }
+      .btn-primary:hover { background: #00ffa8; }
+      .btn-secondary { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+      .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+      .btn-danger { background: rgba(239,68,68,0.1); color: #fca5a5; border: 1px solid rgba(239,68,68,0.2); }
+      .btn-danger:hover { background: rgba(239,68,68,0.2); }
+      .page-heading { font-size: 24px; font-weight: 700; margin-bottom: 6px; }
+      .page-sub { font-size: 13px; color: var(--muted); margin-bottom: 28px; font-family: 'DM Mono', monospace; }
+      .empty-state {
+        text-align: center;
+        padding: 80px 40px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+      }
+      .empty-icon { font-size: 48px; margin-bottom: 16px; opacity: 0.3; }
+      .empty-state h3 { font-size: 18px; color: #4b5563; margin-bottom: 8px; }
+      .empty-state p { font-size: 13px; color: var(--muted); margin-bottom: 20px; }
+      .history-grid {
+        display: grid;
+        gap: 14px;
+      }
+      .history-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 20px 24px;
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 12px;
+        align-items: center;
+        transition: box-shadow 0.2s, border-color 0.2s;
+      }
+      .history-card:hover {
+        border-color: rgba(0,229,160,0.2);
+        box-shadow: 0 0 20px rgba(0,229,160,0.06);
+      }
+      .history-main { display: flex; flex-direction: column; gap: 8px; }
+      .history-source {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--text);
+      }
+      .history-meta {
+        display: flex;
+        gap: 16px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      .meta-chip {
+        font-size: 11px;
+        font-family: 'DM Mono', monospace;
+        color: var(--muted);
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+      .meta-chip .dot {
+        width: 6px; height: 6px; border-radius: 50%;
+        background: var(--accent); display: inline-block;
+      }
+      .meta-chip .dot.blue { background: var(--accent2); }
+      .meta-chip .dot.amber { background: #f59e0b; }
+      .accuracy-badge {
+        font-family: 'DM Mono', monospace;
+        font-size: 13px;
+        font-weight: 600;
+        padding: 4px 12px;
+        border-radius: 20px;
+      }
+      .acc-high { background: rgba(0,229,160,0.1); color: var(--accent); border: 1px solid rgba(0,229,160,0.2); }
+      .acc-med { background: rgba(245,158,11,0.1); color: #f59e0b; border: 1px solid rgba(245,158,11,0.2); }
+      .acc-low { background: rgba(239,68,68,0.1); color: #fca5a5; border: 1px solid rgba(239,68,68,0.2); }
+      .history-date {
+        font-size: 11px;
+        color: var(--muted);
+        font-family: 'DM Mono', monospace;
+        margin-top: 4px;
+      }
+      .history-right { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+      .products-preview {
+        font-size: 11px;
+        color: var(--muted);
+        font-family: 'DM Mono', monospace;
+        text-align: right;
+        line-height: 1.6;
+        max-width: 200px;
+      }
+      .user-chip {
+        font-family: 'DM Mono', monospace;
+        font-size: 11px;
+        color: var(--muted);
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        padding: 4px 12px;
+        border-radius: 20px;
+      }
+      .user-chip span { color: var(--accent); }
+      @media (max-width: 640px) {
+        .history-card { grid-template-columns: 1fr; }
+        .history-right { align-items: flex-start; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <div>
+          <div class="logo-tag">XAI – SME Analytics</div>
+          <div class="header-title">Analysis <span>History</span></div>
+        </div>
+        <div class="header-actions">
+          <div class="user-chip">Signed in as <span>{{ current_user.name }}</span></div>
+          <a href="/dashboard" class="btn btn-primary">Back to Dashboard</a>
+          <a href="/logout" class="btn btn-secondary">Logout</a>
+        </div>
+      </header>
+
+      <div class="page-heading">Your Past Analyses</div>
+      <div class="page-sub">Every forecast you have run is saved here automatically.</div>
+
+      {% if analyses %}
+      <div class="history-grid">
+        {% for a in analyses %}
+        {% set acc_class = 'acc-high' if a.accuracy >= 80 else ('acc-med' if a.accuracy >= 60 else 'acc-low') %}
+        {% set preds = a.predictions_json | from_json if a.predictions_json else [] %}
+        <div class="history-card">
+          <div class="history-main">
+            <div class="history-source">{{ a.data_source }}</div>
+            <div class="history-meta">
+              <div class="meta-chip">
+                <span class="dot"></span>
+                {{ a.best_model }}
+              </div>
+              <div class="meta-chip">
+                <span class="dot blue"></span>
+                {{ a.num_products }} product{{ 's' if a.num_products != 1 else '' }}
+              </div>
+              <div class="accuracy-badge {{ acc_class }}">
+                {{ a.accuracy }}% accuracy
+              </div>
+            </div>
+            <div class="history-date">
+              Ran on {{ a.created_at.strftime('%d %b %Y at %H:%M') }}
+            </div>
+          </div>
+          <div class="history-right">
+            {% if preds %}
+            <div class="products-preview">
+              {% set seen = [] %}
+              {% for p in preds %}
+                {% if p.product not in seen %}
+                  {% if seen.append(p.product) %}{% endif %}
+                  {{ p.product }}<br/>
+                {% endif %}
+              {% endfor %}
+            </div>
+            {% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="empty-state">
+        <div class="empty-icon">📊</div>
+        <h3>No analyses yet</h3>
+        <p>Load demo data or upload your own file to run your first forecast.</p>
+        <a href="/dashboard" class="btn btn-primary">Go to Dashboard</a>
+      </div>
+      {% endif %}
+    </div>
+  </body>
+</html>

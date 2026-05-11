@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>About the Models – XAI Sales Predictor</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Sora:wght@300;400;600;700&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #0a0c10; --surface: #111318; --surface2: #181c24;
+        --border: #1e2530; --accent: #00e5a0; --accent2: #3b82f6;
+        --text: #e8eaf0; --muted: #6b7280;
+      }
+      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+      body { font-family: 'Sora', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+      body::before {
+        content: ''; position: fixed; inset: 0;
+        background-image: linear-gradient(rgba(0,229,160,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(0,229,160,0.03) 1px, transparent 1px);
+        background-size: 40px 40px; pointer-events: none; z-index: 0;
+      }
+      .wrap { position: relative; z-index: 1; max-width: 860px; margin: 0 auto; padding: 0 24px 80px; }
+      header {
+        padding: 28px 0 20px; border-bottom: 1px solid var(--border);
+        margin-bottom: 48px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+      }
+      .logo-tag { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--accent); letter-spacing: 3px; text-transform: uppercase; margin-bottom: 4px; }
+      .header-title { font-size: 20px; font-weight: 700; }
+      .header-title span { color: var(--accent); }
+      .btn { font-family: 'Sora', sans-serif; font-size: 13px; font-weight: 600; padding: 9px 18px; border-radius: 8px; cursor: pointer; border: none; transition: all 0.2s; text-decoration: none; display: inline-block; }
+      .btn-primary { background: var(--accent); color: #000; }
+      .btn-primary:hover { background: #00ffa8; }
+      .btn-secondary { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+      .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+
+      .page-eyebrow { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--accent); letter-spacing: 3px; text-transform: uppercase; margin-bottom: 12px; }
+      .page-title { font-size: 36px; font-weight: 700; line-height: 1.2; margin-bottom: 12px; }
+      .page-title span { color: var(--accent); }
+      .page-lead { font-size: 15px; color: var(--muted); line-height: 1.7; margin-bottom: 56px; max-width: 640px; }
+
+      .section-heading {
+        font-size: 11px; font-family: 'DM Mono', monospace;
+        color: var(--accent); letter-spacing: 3px; text-transform: uppercase;
+        margin-bottom: 28px; display: flex; align-items: center; gap: 12px;
+      }
+      .section-heading::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+      .model-card {
+        background: var(--surface); border: 1px solid var(--border);
+        border-radius: 14px; padding: 32px; margin-bottom: 20px;
+        transition: border-color 0.2s;
+      }
+      .model-card:hover { border-color: rgba(0,229,160,0.2); }
+      .model-header { display: flex; align-items: flex-start; gap: 18px; margin-bottom: 16px; }
+      .model-badge {
+        font-family: 'DM Mono', monospace; font-size: 10px; font-weight: 500;
+        padding: 6px 14px; border-radius: 20px; white-space: nowrap; margin-top: 4px;
+      }
+      .badge-green { background: rgba(0,229,160,0.1); color: var(--accent); border: 1px solid rgba(0,229,160,0.2); }
+      .badge-blue { background: rgba(59,130,246,0.1); color: #60a5fa; border: 1px solid rgba(59,130,246,0.2); }
+      .badge-amber { background: rgba(245,158,11,0.1); color: #fbbf24; border: 1px solid rgba(245,158,11,0.2); }
+      .model-title { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+      .model-sub { font-size: 12px; color: var(--muted); font-family: 'DM Mono', monospace; }
+      .model-body { font-size: 14px; color: #b0b8c8; line-height: 1.8; margin-bottom: 18px; }
+      .model-props { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+      .prop-chip { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; }
+      .prop-label { font-size: 9px; color: var(--muted); font-family: 'DM Mono', monospace; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 4px; }
+      .prop-val { font-size: 12px; color: var(--text); font-weight: 600; }
+
+      .concept-card {
+        background: var(--surface); border: 1px solid var(--border);
+        border-radius: 14px; padding: 28px; margin-bottom: 20px;
+      }
+      .concept-title { font-size: 16px; font-weight: 700; margin-bottom: 10px; display: flex; align-items: center; gap: 10px; }
+      .concept-icon { font-size: 20px; }
+      .concept-body { font-size: 14px; color: #b0b8c8; line-height: 1.8; }
+      .concept-body strong { color: var(--text); }
+
+      .pipeline-steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; margin-top: 28px; }
+      .pipe-step { text-align: center; position: relative; }
+      .pipe-step:not(:last-child)::after {
+        content: '→'; position: absolute; right: -10px; top: 18px;
+        color: var(--accent); font-size: 16px; opacity: 0.5;
+      }
+      .pipe-circle {
+        width: 44px; height: 44px; border-radius: 50%;
+        border: 2px solid var(--accent); color: var(--accent);
+        font-family: 'DM Mono', monospace; font-size: 11px; font-weight: 500;
+        display: flex; align-items: center; justify-content: center;
+        margin: 0 auto 10px;
+      }
+      .pipe-label { font-size: 11px; color: var(--muted); line-height: 1.4; }
+
+      .metric-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 24px; }
+      .metric-box { background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 18px; text-align: center; }
+      .metric-name { font-family: 'DM Mono', monospace; font-size: 13px; color: var(--accent); margin-bottom: 6px; }
+      .metric-def { font-size: 12px; color: var(--muted); line-height: 1.5; }
+
+      .ref-list { list-style: none; display: grid; gap: 10px; margin-top: 16px; }
+      .ref-item { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 14px 18px; font-size: 13px; color: var(--muted); line-height: 1.5; font-family: 'DM Mono', monospace; }
+      .ref-item strong { color: var(--text); display: block; margin-bottom: 2px; }
+
+      @media (max-width: 640px) {
+        .model-props { grid-template-columns: 1fr 1fr; }
+        .pipeline-steps { grid-template-columns: 1fr; }
+        .pipe-step:not(:last-child)::after { content: '↓'; right: auto; top: auto; bottom: -14px; left: 50%; }
+        .metric-row { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <div>
+          <div class="logo-tag">XAI – SME Analytics</div>
+          <div class="header-title">About the <span>Models</span></div>
+        </div>
+        <div style="display:flex;gap:10px;">
+          {% if current_user.is_authenticated %}
+            <a href="/dashboard" class="btn btn-primary">Go to Dashboard</a>
+          {% else %}
+            <a href="/" class="btn btn-secondary">Home</a>
+            <a href="/register" class="btn btn-primary">Get Started</a>
+          {% endif %}
+        </div>
+      </header>
+
+      <div class="page-eyebrow">Technical Overview</div>
+      <div class="page-title">The AI Behind Your <span>Forecasts</span></div>
+      <p class="page-lead">
+        This system uses an ensemble of three machine learning algorithms, automatically selects the best
+        one for your specific dataset, and explains every prediction using SHAP (SHapley Additive exPlanations)
+        — a game-theory-based approach to model interpretability.
+      </p>
+
+      <!-- MODELS -->
+      <div class="section-heading">Machine Learning Models</div>
+
+      <div class="model-card">
+        <div class="model-header">
+          <div class="model-badge badge-green">PRIMARY CANDIDATE</div>
+          <div>
+            <div class="model-title">Random Forest Regressor</div>
+            <div class="model-sub">sklearn.ensemble.RandomForestRegressor · n_estimators=100</div>
+          </div>
+        </div>
+        <p class="model-body">
+          Random Forest builds many decision trees independently and averages their predictions.
+          Each tree is trained on a random subset of your data (bootstrapping) and considers only a
+          random subset of features at each split. This reduces overfitting dramatically compared to
+          a single decision tree, making it robust to noise and irregular sales patterns common in
+          SME data — such as seasonal festive spikes or supply disruptions.
+        </p>
+        <div class="model-props">
+          <div class="prop-chip"><div class="prop-label">Handles Noise</div><div class="prop-val">Excellent</div></div>
+          <div class="prop-chip"><div class="prop-label">Non-linearity</div><div class="prop-val">Captures well</div></div>
+          <div class="prop-chip"><div class="prop-label">SHAP Support</div><div class="prop-val">TreeExplainer</div></div>
+        </div>
+      </div>
+
+      <div class="model-card">
+        <div class="model-header">
+          <div class="model-badge badge-blue">STRONG CANDIDATE</div>
+          <div>
+            <div class="model-title">Gradient Boosting Regressor</div>
+            <div class="model-sub">sklearn.ensemble.GradientBoostingRegressor · n_estimators=100</div>
+          </div>
+        </div>
+        <p class="model-body">
+          Gradient Boosting builds trees sequentially — each new tree corrects the errors of the
+          previous one. It optimises a loss function using gradient descent, making it highly accurate
+          on structured tabular data. It often outperforms Random Forest when trends and interactions
+          between features are complex. The trade-off is a longer training time and slight sensitivity
+          to outliers, which the system handles by comparing MAPE scores on a held-out test set.
+        </p>
+        <div class="model-props">
+          <div class="prop-chip"><div class="prop-label">Accuracy Ceiling</div><div class="prop-val">Very high</div></div>
+          <div class="prop-chip"><div class="prop-label">Training Speed</div><div class="prop-val">Moderate</div></div>
+          <div class="prop-chip"><div class="prop-label">SHAP Support</div><div class="prop-val">TreeExplainer</div></div>
+        </div>
+      </div>
+
+      <div class="model-card">
+        <div class="model-header">
+          <div class="model-badge badge-amber">BASELINE</div>
+          <div>
+            <div class="model-title">Linear Regression</div>
+            <div class="model-sub">sklearn.linear_model.LinearRegression · OLS</div>
+          </div>
+        </div>
+        <p class="model-body">
+          Linear Regression is the classic statistical baseline. It fits a straight line (or
+          hyperplane in multiple dimensions) through the data by minimising the sum of squared
+          residuals. While it cannot capture non-linear patterns, it is highly interpretable and
+          fast to train. When the other two models don't significantly improve on it, the system
+          flags this as a sign that your sales follow a clean linear trend — a useful insight in itself.
+        </p>
+        <div class="model-props">
+          <div class="prop-chip"><div class="prop-label">Interpretability</div><div class="prop-val">Highest</div></div>
+          <div class="prop-chip"><div class="prop-label">Non-linearity</div><div class="prop-val">Cannot capture</div></div>
+          <div class="prop-chip"><div class="prop-label">Training Speed</div><div class="prop-val">Fastest</div></div>
+        </div>
+      </div>
+
+      <!-- FEATURES -->
+      <div class="section-heading" style="margin-top:48px;">Feature Engineering</div>
+      <div class="concept-card">
+        <div class="concept-title"><span class="concept-icon">⚙️</span> How Raw Data Becomes Input for the Model</div>
+        <p class="concept-body">
+          Raw sales data (product, period, units sold, price) is transformed into rich features before
+          training. <strong>Lag features</strong> capture what sales looked like 1, 2, and 3 periods ago —
+          teaching the model that last month's performance predicts this month's. <strong>Rolling statistics</strong>
+          (3-period and 6-period means and standard deviations) capture short-term trends and volatility.
+          A <strong>price × units interaction</strong> captures revenue dynamics. These engineered features
+          give the models far more signal than the raw columns alone.
+        </p>
+      </div>
+
+      <!-- SHAP -->
+      <div class="section-heading" style="margin-top:48px;">Explainability (XAI)</div>
+      <div class="concept-card">
+        <div class="concept-title"><span class="concept-icon">🔍</span> SHAP – SHapley Additive exPlanations</div>
+        <p class="concept-body">
+          SHAP is rooted in cooperative game theory. It answers: <strong>"How much did each feature
+          contribute to this specific prediction?"</strong> It does this by computing the average
+          marginal contribution of each feature across all possible subsets of features — a concept
+          borrowed from Shapley values in economics.<br/><br/>
+          For tree-based models like Random Forest and Gradient Boosting, SHAP uses a fast
+          <strong>TreeExplainer</strong> algorithm that runs in polynomial time. The result is a bar
+          chart showing which factors (recent sales trend, lag values, price) pushed the forecast
+          up or down — and by how much. This is what makes this system <em>explainable</em> AI,
+          not just a black box.
+        </p>
+      </div>
+
+      <!-- PIPELINE -->
+      <div class="section-heading" style="margin-top:48px;">System Pipeline</div>
+      <div class="concept-card">
+        <div class="concept-title"><span class="concept-icon">🔄</span> End-to-End Flow</div>
+        <p class="concept-body">From raw data to actionable insight in seconds.</p>
+        <div class="pipeline-steps">
+          <div class="pipe-step">
+            <div class="pipe-circle">01</div>
+            <div class="pipe-label">Data<br/>Ingestion</div>
+          </div>
+          <div class="pipe-step">
+            <div class="pipe-circle">02</div>
+            <div class="pipe-label">Feature<br/>Engineering</div>
+          </div>
+          <div class="pipe-step">
+            <div class="pipe-circle">03</div>
+            <div class="pipe-label">Model<br/>Competition</div>
+          </div>
+          <div class="pipe-step">
+            <div class="pipe-circle">04</div>
+            <div class="pipe-label">SHAP<br/>Explanation</div>
+          </div>
+          <div class="pipe-step">
+            <div class="pipe-circle">05</div>
+            <div class="pipe-label">NLG<br/>Report</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- METRICS -->
+      <div class="section-heading" style="margin-top:48px;">Evaluation Metrics</div>
+      <div class="concept-card">
+        <div class="concept-title"><span class="concept-icon">📏</span> How Model Performance is Measured</div>
+        <p class="concept-body">Each model is evaluated on a 20% hold-out test set using three metrics:</p>
+        <div class="metric-row">
+          <div class="metric-box">
+            <div class="metric-name">MAPE</div>
+            <div class="metric-def">Mean Absolute Percentage Error — the primary selector. Lower is better. The winner model has the lowest MAPE.</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-name">MAE</div>
+            <div class="metric-def">Mean Absolute Error — average units-sold error in the same units as the data. Intuitive for business users.</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-name">R²</div>
+            <div class="metric-def">R-squared — proportion of variance explained. A score of 1.0 is perfect; the higher, the better.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- REFERENCES -->
+      <div class="section-heading" style="margin-top:48px;">Key References</div>
+      <ul class="ref-list">
+        <li class="ref-item">
+          <strong>Breiman, L. (2001)</strong>
+          Random Forests. Machine Learning, 45(1), 5–32. — Foundation of the Random Forest algorithm used in this system.
+        </li>
+        <li class="ref-item">
+          <strong>Friedman, J. H. (2001)</strong>
+          Greedy function approximation: A gradient boosting machine. Annals of Statistics, 29(5), 1189–1232.
+        </li>
+        <li class="ref-item">
+          <strong>Lundberg, S. M. & Lee, S-I. (2017)</strong>
+          A unified approach to interpreting model predictions. NeurIPS 2017. — The SHAP paper that underpins the explainability layer.
+        </li>
+        <li class="ref-item">
+          <strong>Ribeiro, M. T. et al. (2016)</strong>
+          "Why should I trust you?": Explaining the predictions of any classifier. KDD 2016. — Context on the importance of XAI in production systems.
+        </li>
+      </ul>
+
+    </div>
+  </body>
+</html>

@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>My Profile – XAI Sales Predictor</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Sora:wght@300;400;600;700&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #0a0c10; --surface: #111318; --surface2: #181c24;
+        --border: #1e2530; --accent: #00e5a0; --accent2: #3b82f6;
+        --warn: #ef4444; --text: #e8eaf0; --muted: #6b7280;
+      }
+      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+      body { font-family: 'Sora', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+      body::before {
+        content: ''; position: fixed; inset: 0;
+        background-image: linear-gradient(rgba(0,229,160,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(0,229,160,0.03) 1px, transparent 1px);
+        background-size: 40px 40px; pointer-events: none; z-index: 0;
+      }
+      .wrap { position: relative; z-index: 1; max-width: 760px; margin: 0 auto; padding: 0 24px 80px; }
+      header {
+        padding: 28px 0 20px; border-bottom: 1px solid var(--border);
+        margin-bottom: 40px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+      }
+      .logo-tag { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--accent); letter-spacing: 3px; text-transform: uppercase; margin-bottom: 4px; }
+      .header-title { font-size: 20px; font-weight: 700; }
+      .header-title span { color: var(--accent); }
+      .btn { font-family: 'Sora', sans-serif; font-size: 13px; font-weight: 600; padding: 9px 18px; border-radius: 8px; cursor: pointer; border: none; transition: all 0.2s; text-decoration: none; display: inline-block; }
+      .btn-primary { background: var(--accent); color: #000; }
+      .btn-primary:hover { background: #00ffa8; }
+      .btn-secondary { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+      .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+
+      /* AVATAR */
+      .profile-top {
+        background: var(--surface); border: 1px solid var(--border);
+        border-radius: 16px; padding: 32px;
+        display: flex; align-items: center; gap: 24px;
+        margin-bottom: 24px;
+      }
+      .avatar {
+        width: 72px; height: 72px; border-radius: 50%;
+        background: linear-gradient(135deg, rgba(0,229,160,0.2), rgba(59,130,246,0.2));
+        border: 2px solid rgba(0,229,160,0.3);
+        display: flex; align-items: center; justify-content: center;
+        font-size: 26px; font-weight: 700; color: var(--accent);
+        font-family: 'DM Mono', monospace; flex-shrink: 0;
+      }
+      .profile-info-name { font-size: 20px; font-weight: 700; margin-bottom: 4px; }
+      .profile-info-email { font-size: 13px; color: var(--muted); font-family: 'DM Mono', monospace; margin-bottom: 10px; }
+      .profile-chips { display: flex; gap: 10px; flex-wrap: wrap; }
+      .chip {
+        font-family: 'DM Mono', monospace; font-size: 11px; padding: 4px 12px;
+        border-radius: 20px; border: 1px solid var(--border);
+        color: var(--muted); background: var(--surface2);
+      }
+      .chip span { color: var(--accent); }
+
+      /* ALERT BOXES */
+      .alert { padding: 12px 16px; border-radius: 8px; font-size: 13px; font-family: 'DM Mono', monospace; margin-bottom: 20px; }
+      .alert-success { background: rgba(0,229,160,0.08); border: 1px solid rgba(0,229,160,0.25); color: var(--accent); }
+      .alert-error { background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.25); color: #fca5a5; }
+
+      /* FORMS */
+      .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 28px 32px; margin-bottom: 20px; }
+      .card-title { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+      .card-sub { font-size: 12px; color: var(--muted); margin-bottom: 24px; font-family: 'DM Mono', monospace; }
+      .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+      .form-group { margin-bottom: 16px; }
+      label { display: block; font-size: 10px; color: var(--muted); font-family: 'DM Mono', monospace; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 7px; }
+      input[type="text"], input[type="email"], input[type="password"] {
+        width: 100%; background: var(--bg); border: 1px solid var(--border);
+        color: var(--text); padding: 12px 14px; border-radius: 8px;
+        font-family: 'DM Mono', monospace; font-size: 13px; outline: none;
+        transition: border-color 0.2s, box-shadow 0.2s;
+      }
+      input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0,229,160,0.08); }
+      input[disabled] { opacity: 0.45; cursor: not-allowed; }
+      input::placeholder { color: #374151; }
+      .btn-submit {
+        background: var(--accent); color: #000; border: none;
+        padding: 12px 28px; border-radius: 8px;
+        font-family: 'Sora', sans-serif; font-size: 14px; font-weight: 700;
+        cursor: pointer; transition: background 0.2s, transform 0.1s;
+      }
+      .btn-submit:hover { background: #00ffa8; transform: translateY(-1px); }
+      .divider { height: 1px; background: var(--border); margin: 24px 0; }
+
+      @media (max-width: 560px) {
+        .form-row { grid-template-columns: 1fr; }
+        .profile-top { flex-direction: column; align-items: flex-start; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <div>
+          <div class="logo-tag">XAI – SME Analytics</div>
+          <div class="header-title">My <span>Profile</span></div>
+        </div>
+        <div style="display:flex;gap:10px;">
+          <a href="/dashboard" class="btn btn-primary">Back to Dashboard</a>
+          <a href="/logout" class="btn btn-secondary">Logout</a>
+        </div>
+      </header>
+
+      {% if success %}
+      <div class="alert alert-success">{{ success }}</div>
+      {% endif %}
+      {% if error %}
+      <div class="alert alert-error">{{ error }}</div>
+      {% endif %}
+
+      <!-- PROFILE SUMMARY -->
+      <div class="profile-top">
+        <div class="avatar">{{ current_user.name[0].upper() }}</div>
+        <div>
+          <div class="profile-info-name">{{ current_user.name }}</div>
+          <div class="profile-info-email">{{ current_user.email }}</div>
+          <div class="profile-chips">
+            {% if current_user.business_name %}
+            <div class="chip">{{ current_user.business_name }}</div>
+            {% endif %}
+            <div class="chip">Member since <span>{{ current_user.created_at.strftime('%b %Y') }}</span></div>
+            <div class="chip"><span>{{ total_analyses }}</span> analys{{ 'es' if total_analyses != 1 else 'is' }} run</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- UPDATE INFO -->
+      <div class="card">
+        <div class="card-title">Account Information</div>
+        <div class="card-sub">Update your name and business name</div>
+        <form method="POST" action="/profile">
+          <input type="hidden" name="action" value="update_info" />
+          <div class="form-row">
+            <div class="form-group">
+              <label>Your Name</label>
+              <input type="text" name="name" value="{{ current_user.name }}" required />
+            </div>
+            <div class="form-group">
+              <label>Business Name</label>
+              <input type="text" name="business_name" value="{{ current_user.business_name or '' }}" placeholder="Optional" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Email Address</label>
+            <input type="email" value="{{ current_user.email }}" disabled />
+          </div>
+          <button type="submit" class="btn-submit">Save Changes</button>
+        </form>
+      </div>
+
+      <!-- CHANGE PASSWORD -->
+      <div class="card">
+        <div class="card-title">Change Password</div>
+        <div class="card-sub">Leave blank if you do not want to change it</div>
+        <form method="POST" action="/profile">
+          <input type="hidden" name="action" value="change_password" />
+          <div class="form-group">
+            <label>Current Password</label>
+            <input type="password" name="current_password" placeholder="Enter your current password" />
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>New Password</label>
+              <input type="password" name="new_password" placeholder="Min. 6 characters" />
+            </div>
+            <div class="form-group">
+              <label>Confirm New Password</label>
+              <input type="password" name="confirm_password" placeholder="Repeat new password" />
+            </div>
+          </div>
+          <button type="submit" class="btn-submit">Update Password</button>
+        </form>
+      </div>
+
+    </div>
+  </body>
+</html>

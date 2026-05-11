@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>500 – Server Error · XAI Sales Predictor</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Sora:wght@300;400;600;700&display=swap" rel="stylesheet" />
+    <style>
+      :root { --bg: #0a0c10; --surface: #111318; --border: #1e2530; --accent: #00e5a0; --warn: #ef4444; --text: #e8eaf0; --muted: #6b7280; }
+      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+      body {
+        font-family: 'Sora', sans-serif; background: var(--bg); color: var(--text);
+        min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px;
+      }
+      body::before {
+        content: ''; position: fixed; inset: 0;
+        background-image: linear-gradient(rgba(239,68,68,0.02) 1px, transparent 1px), linear-gradient(90deg, rgba(239,68,68,0.02) 1px, transparent 1px);
+        background-size: 40px 40px; pointer-events: none; z-index: 0;
+      }
+      .card {
+        position: relative; z-index: 1; text-align: center;
+        background: var(--surface); border: 1px solid rgba(239,68,68,0.2);
+        border-radius: 20px; padding: 60px 48px;
+        max-width: 480px; width: 100%;
+        box-shadow: 0 0 60px rgba(239,68,68,0.04);
+      }
+      .code {
+        font-family: 'DM Mono', monospace; font-size: 80px; font-weight: 500;
+        color: var(--warn); opacity: 0.2; line-height: 1; margin-bottom: 8px;
+      }
+      .title { font-size: 22px; font-weight: 700; margin-bottom: 10px; }
+      .sub { font-size: 14px; color: var(--muted); margin-bottom: 36px; line-height: 1.6; }
+      .btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+      .btn {
+        font-family: 'Sora', sans-serif; font-size: 14px; font-weight: 700;
+        padding: 13px 28px; border-radius: 8px; cursor: pointer; border: none;
+        text-decoration: none; display: inline-block; transition: all 0.2s;
+      }
+      .btn-primary { background: var(--accent); color: #000; }
+      .btn-primary:hover { background: #00ffa8; transform: translateY(-1px); }
+      .btn-ghost { background: transparent; color: var(--muted); border: 1px solid var(--border); }
+      .btn-ghost:hover { color: var(--text); border-color: var(--accent); }
+      .logo-tag { font-family: 'DM Mono', monospace; font-size: 10px; color: #fca5a5; letter-spacing: 3px; text-transform: uppercase; margin-bottom: 24px; }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <div class="logo-tag">XAI – SME Analytics</div>
+      <div class="code">500</div>
+      <div class="title">Something Went Wrong</div>
+      <p class="sub">An unexpected error occurred on the server. This has been noted. Please try again or go back to the dashboard.</p>
+      <div class="btns">
+        <a href="/dashboard" class="btn btn-primary">Back to Dashboard</a>
+        <a href="/" class="btn btn-ghost">Home</a>
+      </div>
+    </div>
+  </body>
+</html>

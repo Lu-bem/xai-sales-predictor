@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>XAI Sales Predictor – AI-Powered Forecasting for SMEs</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Sora:wght@300;400;600;700&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #0a0c10; --surface: #111318; --surface2: #181c24;
+        --border: #1e2530; --accent: #00e5a0; --accent2: #3b82f6;
+        --text: #e8eaf0; --muted: #6b7280;
+      }
+      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+      html { scroll-behavior: smooth; }
+      body {
+        font-family: 'Sora', sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.6;
+      }
+      body::before {
+        content: '';
+        position: fixed; inset: 0;
+        background-image:
+          linear-gradient(rgba(0,229,160,0.025) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(0,229,160,0.025) 1px, transparent 1px);
+        background-size: 40px 40px;
+        pointer-events: none; z-index: 0;
+      }
+
+      /* NAV */
+      nav {
+        position: sticky; top: 0; z-index: 100;
+        background: rgba(10,12,16,0.85);
+        backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--border);
+        padding: 0 40px;
+        display: flex; align-items: center; justify-content: space-between;
+        height: 64px;
+      }
+      .nav-brand { display: flex; flex-direction: column; }
+      .nav-tag { font-family: 'DM Mono', monospace; font-size: 9px; color: var(--accent); letter-spacing: 3px; text-transform: uppercase; }
+      .nav-name { font-size: 16px; font-weight: 700; }
+      .nav-name span { color: var(--accent); }
+      .nav-links { display: flex; align-items: center; gap: 10px; }
+      .btn {
+        font-family: 'Sora', sans-serif; font-size: 13px; font-weight: 600;
+        padding: 9px 20px; border-radius: 8px; cursor: pointer; border: none;
+        transition: all 0.2s; text-decoration: none; display: inline-block;
+      }
+      .btn-ghost { background: transparent; color: var(--muted); border: 1px solid var(--border); }
+      .btn-ghost:hover { color: var(--text); border-color: var(--accent); }
+      .btn-accent { background: var(--accent); color: #000; }
+      .btn-accent:hover { background: #00ffa8; transform: translateY(-1px); }
+      .btn-outline { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+      .btn-outline:hover { background: rgba(0,229,160,0.08); }
+
+      /* HERO */
+      .hero {
+        position: relative; z-index: 1;
+        max-width: 1100px; margin: 0 auto;
+        padding: 100px 40px 80px;
+        display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center;
+      }
+      .hero-eyebrow {
+        font-family: 'DM Mono', monospace; font-size: 11px;
+        color: var(--accent); letter-spacing: 3px; text-transform: uppercase;
+        margin-bottom: 16px;
+        display: flex; align-items: center; gap: 8px;
+      }
+      .hero-eyebrow::before { content: ''; display: inline-block; width: 24px; height: 1px; background: var(--accent); }
+      .hero h1 {
+        font-size: 48px; font-weight: 700; line-height: 1.15;
+        margin-bottom: 20px; letter-spacing: -0.5px;
+      }
+      .hero h1 span { color: var(--accent); }
+      .hero-sub {
+        font-size: 16px; color: var(--muted); line-height: 1.7;
+        margin-bottom: 36px; max-width: 460px;
+      }
+      .hero-cta { display: flex; gap: 12px; flex-wrap: wrap; }
+      .hero-visual {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 28px;
+        box-shadow: 0 0 60px rgba(0,229,160,0.08);
+      }
+      .visual-header {
+        font-family: 'DM Mono', monospace; font-size: 10px;
+        color: var(--accent); letter-spacing: 2px; margin-bottom: 16px;
+      }
+      .chart-bars {
+        display: flex; align-items: flex-end; gap: 6px; height: 120px; margin-bottom: 16px;
+      }
+      .bar-group { display: flex; flex-direction: column; align-items: center; gap: 3px; flex: 1; }
+      .bar {
+        width: 100%; border-radius: 4px 4px 0 0;
+        background: linear-gradient(to top, rgba(0,229,160,0.4), rgba(0,229,160,0.8));
+        transition: height 0.3s;
+      }
+      .bar.pred {
+        background: linear-gradient(to top, rgba(59,130,246,0.4), rgba(59,130,246,0.8));
+        border: 1px dashed rgba(59,130,246,0.5);
+      }
+      .bar-label { font-family: 'DM Mono', monospace; font-size: 9px; color: var(--muted); }
+      .visual-stats { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+      .vstat {
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        border-radius: 8px; padding: 10px 12px;
+      }
+      .vstat-val { font-family: 'DM Mono', monospace; font-size: 18px; font-weight: 500; color: var(--accent); }
+      .vstat-lbl { font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+      /* STATS BAR */
+      .stats-bar {
+        position: relative; z-index: 1;
+        background: var(--surface);
+        border-top: 1px solid var(--border);
+        border-bottom: 1px solid var(--border);
+      }
+      .stats-inner {
+        max-width: 1100px; margin: 0 auto; padding: 32px 40px;
+        display: grid; grid-template-columns: repeat(4, 1fr);
+        gap: 20px; text-align: center;
+      }
+      .stat-num {
+        font-family: 'DM Mono', monospace;
+        font-size: 32px; font-weight: 500; color: var(--accent);
+      }
+      .stat-lbl { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+      /* FEATURES */
+      .section {
+        position: relative; z-index: 1;
+        max-width: 1100px; margin: 0 auto;
+        padding: 80px 40px;
+      }
+      .section-tag {
+        font-family: 'DM Mono', monospace; font-size: 10px;
+        color: var(--accent); letter-spacing: 3px; text-transform: uppercase;
+        margin-bottom: 12px;
+      }
+      .section-title { font-size: 32px; font-weight: 700; margin-bottom: 8px; }
+      .section-title span { color: var(--accent); }
+      .section-sub { font-size: 14px; color: var(--muted); margin-bottom: 48px; max-width: 500px; }
+      .features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+      .feature-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px; padding: 28px 24px;
+        transition: border-color 0.2s, box-shadow 0.2s;
+      }
+      .feature-card:hover {
+        border-color: rgba(0,229,160,0.25);
+        box-shadow: 0 0 30px rgba(0,229,160,0.06);
+      }
+      .feature-icon {
+        width: 44px; height: 44px; border-radius: 10px;
+        background: rgba(0,229,160,0.1); border: 1px solid rgba(0,229,160,0.2);
+        display: flex; align-items: center; justify-content: center;
+        font-size: 20px; margin-bottom: 16px;
+      }
+      .feature-icon.blue { background: rgba(59,130,246,0.1); border-color: rgba(59,130,246,0.2); }
+      .feature-icon.amber { background: rgba(245,158,11,0.1); border-color: rgba(245,158,11,0.2); }
+      .feature-title { font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+      .feature-desc { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+      /* HOW IT WORKS */
+      .how-grid {
+        display: grid; grid-template-columns: repeat(3, 1fr); gap: 0;
+        position: relative;
+      }
+      .how-grid::before {
+        content: '';
+        position: absolute; top: 28px; left: calc(16.6% + 14px); right: calc(16.6% + 14px);
+        height: 1px; background: linear-gradient(90deg, var(--accent), var(--accent2));
+        opacity: 0.3;
+      }
+      .how-step { padding: 0 24px; }
+      .step-num {
+        width: 56px; height: 56px; border-radius: 50%;
+        background: var(--surface);
+        border: 2px solid var(--accent);
+        display: flex; align-items: center; justify-content: center;
+        font-family: 'DM Mono', monospace; font-size: 18px; font-weight: 500;
+        color: var(--accent); margin-bottom: 20px; position: relative; z-index: 1;
+      }
+      .step-title { font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+      .step-desc { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+      /* CTA SECTION */
+      .cta-section {
+        position: relative; z-index: 1;
+        margin: 0 40px 80px;
+        background: linear-gradient(135deg, rgba(0,229,160,0.06), rgba(59,130,246,0.06));
+        border: 1px solid rgba(0,229,160,0.15);
+        border-radius: 20px;
+        padding: 60px 80px;
+        display: flex; align-items: center; justify-content: space-between;
+        gap: 40px; flex-wrap: wrap;
+        max-width: 1020px; margin-left: auto; margin-right: auto;
+      }
+      .cta-text h2 { font-size: 28px; font-weight: 700; margin-bottom: 8px; }
+      .cta-text h2 span { color: var(--accent); }
+      .cta-text p { font-size: 14px; color: var(--muted); }
+      .cta-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+
+      /* FOOTER */
+      footer {
+        position: relative; z-index: 1;
+        border-top: 1px solid var(--border);
+        padding: 32px 40px;
+        display: flex; align-items: center; justify-content: space-between;
+        flex-wrap: wrap; gap: 16px;
+        max-width: 1100px; margin: 0 auto;
+      }
+      .footer-brand { font-size: 13px; color: var(--muted); }
+      .footer-brand strong { color: var(--text); }
+      .footer-links { display: flex; gap: 20px; }
+      .footer-links a { font-size: 12px; color: var(--muted); text-decoration: none; font-family: 'DM Mono', monospace; }
+      .footer-links a:hover { color: var(--accent); }
+
+      @media (max-width: 768px) {
+        .hero { grid-template-columns: 1fr; padding: 60px 24px 40px; }
+        .hero h1 { font-size: 34px; }
+        .hero-visual { display: none; }
+        .features-grid { grid-template-columns: 1fr; }
+        .how-grid { grid-template-columns: 1fr; }
+        .how-grid::before { display: none; }
+        .how-step { padding: 0 0 32px; }
+        .stats-inner { grid-template-columns: repeat(2, 1fr); }
+        .cta-section { padding: 40px 24px; }
+        nav { padding: 0 20px; }
+        .section { padding: 60px 24px; }
+        footer { flex-direction: column; align-items: flex-start; padding: 24px; }
+      }
+    </style>
+  </head>
+  <body>
+
+    <!-- NAV -->
+    <nav>
+      <div class="nav-brand">
+        <div class="nav-tag">XAI – SME Analytics</div>
+        <div class="nav-name">Sales <span>Predictor</span></div>
+      </div>
+      <div class="nav-links">
+        <a href="#features" class="btn btn-ghost">Features</a>
+        <a href="#how" class="btn btn-ghost">How It Works</a>
+        <a href="/about" class="btn btn-ghost">About the Models</a>
+        {% if current_user.is_authenticated %}
+          <a href="/dashboard" class="btn btn-accent">Go to Dashboard</a>
+        {% else %}
+          <a href="/login" class="btn btn-outline">Sign In</a>
+          <a href="/register" class="btn btn-accent">Get Started Free</a>
+        {% endif %}
+      </div>
+    </nav>
+
+    <!-- HERO -->
+    <div class="hero">
+      <div class="hero-text">
+        <div class="hero-eyebrow">Explainable AI for SMEs</div>
+        <h1>Predict Sales.<br/><span>Understand Why.</span></h1>
+        <p class="hero-sub">
+          Upload your sales data and get accurate multi-product forecasts powered by
+          Random Forest, Gradient Boosting, and SHAP explainability — in plain English
+          or Pidgin.
+        </p>
+        <div class="hero-cta">
+          <a href="/register" class="btn btn-accent" style="font-size:15px;padding:13px 28px;">Get Started Free</a>
+          <a href="/login" class="btn btn-ghost" style="font-size:15px;padding:13px 28px;">Sign In</a>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="visual-header">FORECAST PREVIEW</div>
+        <div class="chart-bars">
+          <div class="bar-group"><div class="bar" style="height:55%"></div><div class="bar-label">Aug</div></div>
+          <div class="bar-group"><div class="bar" style="height:70%"></div><div class="bar-label">Sep</div></div>
+          <div class="bar-group"><div class="bar" style="height:60%"></div><div class="bar-label">Oct</div></div>
+          <div class="bar-group"><div class="bar" style="height:80%"></div><div class="bar-label">Nov</div></div>
+          <div class="bar-group"><div class="bar" style="height:90%"></div><div class="bar-label">Dec</div></div>
+          <div class="bar-group"><div class="bar pred" style="height:75%"></div><div class="bar-label">Jan</div></div>
+          <div class="bar-group"><div class="bar pred" style="height:85%"></div><div class="bar-label">Feb</div></div>
+          <div class="bar-group"><div class="bar pred" style="height:95%"></div><div class="bar-label">Mar</div></div>
+        </div>
+        <div class="visual-stats">
+          <div class="vstat"><div class="vstat-val">92%</div><div class="vstat-lbl">Accuracy</div></div>
+          <div class="vstat"><div class="vstat-val">6mo</div><div class="vstat-lbl">Forecast</div></div>
+          <div class="vstat"><div class="vstat-val">XAI</div><div class="vstat-lbl">Explainable</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STATS -->
+    <div class="stats-bar">
+      <div class="stats-inner">
+        <div>
+          <div class="stat-num">3</div>
+          <div class="stat-lbl">ML Models Compared</div>
+        </div>
+        <div>
+          <div class="stat-num">6mo</div>
+          <div class="stat-lbl">Ahead Forecast</div>
+        </div>
+        <div>
+          <div class="stat-num">SHAP</div>
+          <div class="stat-lbl">Explainability Engine</div>
+        </div>
+        <div>
+          <div class="stat-num">2</div>
+          <div class="stat-lbl">Languages (EN + Pidgin)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FEATURES -->
+    <div class="section" id="features">
+      <div class="section-tag">Core Capabilities</div>
+      <div class="section-title">Everything an SME <span>Needs</span></div>
+      <div class="section-sub">Built specifically for small and medium enterprises operating in dynamic markets.</div>
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon">📈</div>
+          <div class="feature-title">6-Month Sales Forecast</div>
+          <div class="feature-desc">Predict future sales for multiple products simultaneously with confidence intervals and trend analysis.</div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon blue">🤖</div>
+          <div class="feature-title">Automatic Model Selection</div>
+          <div class="feature-desc">Compares Random Forest, Gradient Boosting, and Linear Regression automatically and picks the best performer for your data.</div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🔍</div>
+          <div class="feature-title">Explainable AI (SHAP)</div>
+          <div class="feature-desc">SHAP values show exactly which factors drive your sales — not just a number, but the reasoning behind every prediction.</div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon amber">⚠️</div>
+          <div class="feature-title">Anomaly Detection</div>
+          <div class="feature-desc">Automatically flags unusual spikes or dips in your historical sales that could indicate errors, promotions, or market events.</div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon blue">🗣️</div>
+          <div class="feature-title">Pidgin English Support</div>
+          <div class="feature-desc">Switch the entire interface to Pidgin English with one click — making advanced AI accessible to every business owner.</div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">📄</div>
+          <div class="feature-title">PDF Report Export</div>
+          <div class="feature-desc">Generate a professional analysis report in one click, ready to share with investors, partners, or your team.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HOW IT WORKS -->
+    <div class="section" id="how" style="padding-top: 0;">
+      <div class="section-tag">Process</div>
+      <div class="section-title">How It <span>Works</span></div>
+      <div class="section-sub">Three simple steps from data to decision.</div>
+      <div class="how-grid">
+        <div class="how-step">
+          <div class="step-num">01</div>
+          <div class="step-title">Upload or Load Demo Data</div>
+          <div class="step-desc">Upload your own CSV with product sales history or use our built-in demo dataset to explore the system instantly.</div>
+        </div>
+        <div class="how-step">
+          <div class="step-num">02</div>
+          <div class="step-title">AI Analyses Your Sales</div>
+          <div class="step-desc">Three ML models train on your data, compete against each other, and the winner forecasts the next 6 months with SHAP explanations.</div>
+        </div>
+        <div class="how-step">
+          <div class="step-num">03</div>
+          <div class="step-title">Act on Insights</div>
+          <div class="step-desc">Read the plain-language explanation, run what-if scenarios, check market trends via AI, and export a PDF report to guide your decisions.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CTA -->
+    <div class="cta-section">
+      <div class="cta-text">
+        <h2>Ready to Forecast Your <span>Sales?</span></h2>
+        <p>Free to use. No credit card required. Your data stays on your account.</p>
+      </div>
+      <div class="cta-actions">
+        <a href="/register" class="btn btn-accent" style="font-size:15px;padding:13px 28px;">Create Free Account</a>
+        <a href="/about" class="btn btn-ghost" style="font-size:15px;padding:13px 28px;">Learn About the Models</a>
+      </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer>
+      <div class="footer-brand">
+        <strong>XAI Sales Predictor</strong> &nbsp;·&nbsp;
+        Explainable AI for SMEs
+      </div>
+      <div class="footer-links">
+        <a href="/about">About the Models</a>
+        <a href="/login">Sign In</a>
+        <a href="/register">Register</a>
+      </div>
+    </footer>
+
+  </body>
+</html>

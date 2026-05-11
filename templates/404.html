@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>404 – Page Not Found · XAI Sales Predictor</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Sora:wght@300;400;600;700&display=swap" rel="stylesheet" />
+    <style>
+      :root { --bg: #0a0c10; --surface: #111318; --border: #1e2530; --accent: #00e5a0; --text: #e8eaf0; --muted: #6b7280; }
+      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+      body {
+        font-family: 'Sora', sans-serif; background: var(--bg); color: var(--text);
+        min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px;
+      }
+      body::before {
+        content: ''; position: fixed; inset: 0;
+        background-image: linear-gradient(rgba(0,229,160,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(0,229,160,0.03) 1px, transparent 1px);
+        background-size: 40px 40px; pointer-events: none; z-index: 0;
+      }
+      .card {
+        position: relative; z-index: 1; text-align: center;
+        background: var(--surface); border: 1px solid var(--border);
+        border-radius: 20px; padding: 60px 48px;
+        max-width: 480px; width: 100%;
+        box-shadow: 0 0 60px rgba(0,229,160,0.05);
+      }
+      .code {
+        font-family: 'DM Mono', monospace; font-size: 80px; font-weight: 500;
+        color: var(--accent); opacity: 0.15; line-height: 1; margin-bottom: 8px;
+      }
+      .title { font-size: 22px; font-weight: 700; margin-bottom: 10px; }
+      .sub { font-size: 14px; color: var(--muted); margin-bottom: 36px; line-height: 1.6; }
+      .btn {
+        font-family: 'Sora', sans-serif; font-size: 14px; font-weight: 700;
+        padding: 13px 28px; border-radius: 8px; cursor: pointer; border: none;
+        text-decoration: none; display: inline-block; background: var(--accent); color: #000;
+        transition: background 0.2s, transform 0.1s;
+      }
+      .btn:hover { background: #00ffa8; transform: translateY(-1px); }
+      .logo-tag { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--accent); letter-spacing: 3px; text-transform: uppercase; margin-bottom: 24px; }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <div class="logo-tag">XAI – SME Analytics</div>
+      <div class="code">404</div>
+      <div class="title">Page Not Found</div>
+      <p class="sub">The page you're looking for doesn't exist or has been moved. Let's get you back on track.</p>
+      <a href="/" class="btn">Go to Home</a>
+    </div>
+  </body>
+</html>
