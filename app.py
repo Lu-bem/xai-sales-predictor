@@ -1096,53 +1096,40 @@ def market_trends():
         if not product:
             return jsonify({'success': False, 'error': 'No product specified'}), 400
 
-        # Call Anthropic API with web search tool
+        # Call Gemini API with Google Search grounding
         import urllib.request
-        api_key = os.environ.get('ANTHROPIC_API_KEY', '')
+        api_key = os.environ.get('GEMINI_API_KEY', '')
         if not api_key:
-            raise ValueError('ANTHROPIC_API_KEY environment variable not set')
+            raise ValueError('GEMINI_API_KEY environment variable not set')
+
+        prompt = (
+            "You are a market intelligence analyst for SME businesses. "
+            "Return a JSON object ONLY (no markdown, no backticks) with these exact keys: "
+            "\"cards\" (array of objects each with: \"type\" (one of: demand/price/competition/risk/opportunity), \"label\" (short title), \"text\" (1-2 sentence insight)), "
+            "\"analysis\" (a 3-4 paragraph plain-text market analysis covering demand trends, pricing, competition, and recommendations for an SME). "
+            "Focus on relevant local and regional market context where possible.\n\n"
+            "Analyse current market trends, pricing, and demand for: " + product + ". Focus on local and regional markets."
+        )
 
         payload = {
-            "model": "claude-sonnet-4-6",
-            "max_tokens": 1000,
-            "tools": [{"type": "web_search_20250305", "name": "web_search"}],
-            "system": (
-                "You are a market intelligence analyst for SME businesses. "
-                "Search the web for current market information about the product given. "
-                "Return a JSON object ONLY (no markdown, no backticks) with these exact keys: "
-                "\"cards\" (array of objects each with: \"type\" (one of: demand/price/competition/risk/opportunity), \"label\" (short title), \"text\" (1-2 sentence insight)), "
-                "\"analysis\" (a 3-4 paragraph plain-text market analysis covering demand trends, pricing, competition, and recommendations for an SME). "
-                "Focus on relevant local and regional market context where possible."
-            ),
-            "messages": [
-                {"role": "user", "content": "Search for current market trends, pricing, and demand for: " +
-                    product + ". Focus on local and regional markets."}
-            ]
+            "contents": [{"parts": [{"text": prompt}]}],
+            "tools": [{"google_search": {}}],
+            "generationConfig": {"maxOutputTokens": 1000}
         }
 
         req = urllib.request.Request(
-            'https://api.anthropic.com/v1/messages',
+            'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=' + api_key,
             data=json.dumps(payload).encode('utf-8'),
-            headers={
-                'Content-Type': 'application/json',
-                'x-api-key': api_key,
-                'anthropic-version': '2023-06-01',
-                'anthropic-beta': 'web-search-2025-03-05'
-            },
+            headers={'Content-Type': 'application/json'},
             method='POST'
         )
 
         with urllib.request.urlopen(req, timeout=45) as resp:
             result = json.loads(resp.read().decode('utf-8'))
 
-        # Extract text from content blocks
-        full_text = ''
-        for block in result.get('content', []):
-            if block.get('type') == 'text':
-                full_text += block.get('text', '')
+        # Extract text from Gemini response
+        full_text = result['candidates'][0]['content']['parts'][0]['text'].strip()
 
-        # Parse JSON from response
-        full_text = full_text.strip()
         # Strip markdown code fences if present
         if full_text.startswith('```'):
             full_text = full_text.split('```')[1]
